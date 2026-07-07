@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الفهرس - كتاب الحضارات</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    .toc-header {
+      text-align: center;
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    .progress-card {
+      background-color: var(--card-bg);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: var(--spacing-xl);
+      border: 1px solid var(--divider-color);
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+    }
+    
+    .progress-card-title {
+      font-family: var(--font-heading);
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      color: var(--heading-color);
+    }
+    
+    .progress-stats {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--accent-color);
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    .progress-bar-bg {
+      background-color: var(--divider-color);
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    
+    .progress-bar-fill {
+      background-color: var(--accent-color);
+      height: 100%;
+      width: 0%;
+      transition: width 0.8s ease-out;
+    }
+
+    .stage-card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      padding: 30px;
+      margin-bottom: var(--spacing-xl);
+      border: 1px solid var(--divider-color);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.015);
+    }
+    
+    .stage-header {
+      margin-bottom: 10px;
+    }
+    
+    .stage-title {
+      font-family: var(--font-heading);
+      font-size: 1.7rem;
+      color: var(--heading-color);
+      margin-bottom: 4px;
+    }
+    
+    .stage-period {
+      font-family: var(--font-text);
+      font-size: 0.95rem;
+      color: var(--accent-color);
+      opacity: 0.9;
+    }
+    
+    .stage-divider {
+      height: 1px;
+      background-color: var(--divider-color);
+      margin: 15px 0 25px 0;
+      border: none;
+      opacity: 0.7;
+    }
+
+    .toc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .toc-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 10px;
+      background-color: transparent;
+      border-radius: 6px;
+      border-bottom: 1px dashed var(--divider-color);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+    
+    .toc-item:last-child {
+      border-bottom: none;
+    }
+    
+    .toc-item:hover {
+      transform: translateX(-5px);
+      background-color: rgba(126, 92, 70, 0.04);
+      padding-right: 15px;
+      opacity: 1;
+    }
+    
+    .toc-item-content {
+      flex: 1;
+    }
+    
+    .toc-item h3 {
+      margin: 0 0 6px 0;
+      font-size: 1.3rem;
+    }
+    
+    .toc-item .period {
+      font-family: var(--font-heading);
+      color: var(--accent-color);
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+    
+    .toc-item p {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.8;
+      line-height: 1.6;
+    }
+    
+    .completion-badge {
+      color: var(--accent-color); /* Elegant book accent color */
+      margin-right: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .completion-badge svg {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="toolbar">
+      <a href="index.html" class="toolbar-btn">🏠 الرئيسية</a>
+      <a href="search.html" class="toolbar-btn">🔍 البحث</a>
+      <button id="theme-toggle" class="toolbar-btn">🌙 الوضع الليلي</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="toc-header">
+      <h1>فهرس الحضارات</h1>
+    </div>
+    
+    <div id="progress-container"></div>
+    
+    <div class="toc-list" id="toc-container">
+      <!-- TOC items will be loaded here dynamically -->
+      <div style="text-align: center;">جاري التحميل...</div>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const container = document.getElementById('toc-container');
+      const progressContainer = document.getElementById('progress-container');
+      
+      try {
+        const response = await fetch('data/toc.json');
+        if (!response.ok) throw new Error('فشل تحميل الفهرس');
+        const tocData = await response.json();
+        
+        const readChaptersRaw = JSON.parse(localStorage.getItem('read_chapters') || '[]');
+        // Filter out chapters that no longer exist in the TOC data
+        const readChapters = readChaptersRaw.filter(id => tocData.some(c => c.id === id));
+        
+        // Clean up localStorage if there were deleted chapters
+        if (readChapters.length !== readChaptersRaw.length) {
+          localStorage.setItem('read_chapters', JSON.stringify(readChapters));
+        }
+
+        const totalChapters = tocData.length;
+        const completedCount = readChapters.length;
+        const progressPercent = totalChapters > 0 ? Math.round((completedCount / totalChapters) * 100) : 0;
+        
+        // Render Progress Card
+        progressContainer.innerHTML = `
+          <div class="progress-card">
+            <div class="progress-card-title">تقدم القراءة</div>
+            <div class="progress-stats">
+              <span>الحضارات المكتملة: ${completedCount} / ${totalChapters}</span>
+              <span>${progressPercent}%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" style="width: ${progressPercent}%"></div>
+            </div>
+          </div>
+        `;
+        
+        const stages = [
+          { id: 1, title: "المرحلة الأولى: فجر الحضارات", period: "10000 ق.م – 3000 ق.م" },
+          { id: 2, title: "المرحلة الثانية: الحضارات القديمة الأولى", period: "3000 ق.م – 1200 ق.م" },
+          { id: 3, title: "المرحلة الثالثة: عصر الإمبراطوريات والحضارات الكبرى", period: "1200 ق.م – 330 ق.م" },
+          { id: 4, title: "المرحلة الرابعة: العصر الكلاسيكي", period: "330 ق.م – 476 م" },
+          { id: 5, title: "المرحلة الخامسة: العصور الوسطى", period: "476 م – 1453 م" },
+          { id: 6, title: "المرحلة السادسة: العصر الحديث المبكر", period: "1453 م – 1789 م" },
+          { id: 7, title: "المرحلة السابعة: الحضارات الحديثة والمعاصرة", period: "1789 م – الوقت الحاضر" }
+        ];
+
+        container.innerHTML = ''; // clear loading text
+        
+        stages.forEach(stage => {
+          // Filter chapters for this stage
+          const stageChapters = tocData.filter(chapter => chapter.stage === stage.id);
+          
+          // Only render stage if it has chapters
+          if (stageChapters.length > 0) {
+            const stageCard = document.createElement('div');
+            stageCard.className = 'stage-card';
+            
+            let stageHtml = `
+              <div class="stage-header">
+                <div class="stage-title">${stage.title}</div>
+                <div class="stage-period">${stage.period}</div>
+              </div>
+              <hr class="stage-divider">
+              <div class="toc-list">
+            `;
+            
+            stageChapters.forEach(chapter => {
+              const isCompleted = readChapters.includes(chapter.id);
+              const badgeHtml = isCompleted ? `<div class="completion-badge" title="مكتمل">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M9 12l2 2 4-4"></path>
+                </svg>
+              </div>` : '';
+              
+              stageHtml += `
+                <a href="reader.html?id=${chapter.id}" class="toc-item">
+                  <div class="toc-item-content">
+                    <div class="period">${chapter.period}</div>
+                    <h3>${chapter.title}</h3>
+                    <p>${chapter.description}</p>
+                  </div>
+                  ${badgeHtml}
+                </a>
+              `;
+            });
+            
+            stageHtml += `</div>`; // Close toc-list
+            stageCard.innerHTML = stageHtml;
+            container.appendChild(stageCard);
+          }
+        });
+      } catch (error) {
+        console.error(error);
+        container.innerHTML = '<div style="text-align:center; color:red;">حدث خطأ أثناء تحميل الفهرس. يرجى المحاولة لاحقاً.</div>';
+      }
+    });
+  </script>
+</body>
+</html>

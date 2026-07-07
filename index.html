@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كتاب الحضارات</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    .cover-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 20px;
+    }
+    
+    .book-cover {
+      width: 250px;
+      height: 380px;
+      background: linear-gradient(135deg, var(--card-bg) 0%, var(--divider-color) 100%);
+      border: 1px solid var(--accent-color);
+      box-shadow: -5px 10px 20px rgba(0,0,0,0.1);
+      border-radius: 4px 15px 15px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      margin-bottom: var(--spacing-xl);
+      position: relative;
+    }
+
+    .book-cover::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 15px;
+      width: 2px;
+      background: rgba(0,0,0,0.05);
+    }
+    
+    .book-cover-title {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      color: var(--heading-color);
+      margin-bottom: 20px;
+      line-height: 1.3;
+    }
+
+    .book-cover-subtitle {
+      font-family: var(--font-text);
+      font-size: 1rem;
+      color: var(--accent-color);
+    }
+    
+    .home-desc {
+      max-width: 500px;
+      margin-bottom: var(--spacing-xl);
+      font-size: 1.2rem;
+      color: var(--text-color);
+    }
+    .home-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .home-buttons .btn {
+      min-width: 200px;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-outline {
+      background-color: transparent;
+      color: var(--accent-color);
+      border: 2px solid var(--accent-color);
+    }
+    .btn-outline:hover {
+      background-color: var(--accent-color);
+      color: #fff;
+    }
+    [data-theme="dark"] .btn-outline {
+      color: var(--text-color);
+      border-color: var(--divider-color);
+    }
+    [data-theme="dark"] .btn-outline:hover {
+      background-color: var(--divider-color);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cover-container">
+    <div class="book-cover">
+      <div class="book-cover-title" style="font-size: 1.8rem;">الحضارات الإنسانية<br>منذ فجر التاريخ</div>
+    </div>
+    
+    <p class="home-desc">
+      رحلة عبر الزمن لاكتشاف أعظم الحضارات التي شكلت تاريخ الإنسانية.
+    </p>
+    
+    <div class="home-buttons">
+      <a href="#" class="btn" id="resume-btn">📖 مواصلة القراءة</a>
+      <a href="toc.html" class="btn btn-outline">📚 الفهرس</a>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const resumeBtn = document.getElementById('resume-btn');
+      const lastRead = localStorage.getItem('last_read_chapter');
+      
+      try {
+        const response = await fetch('data/toc.json');
+        const tocData = await response.json();
+        if (tocData && tocData.length > 0) {
+          // Check if lastRead is still valid
+          const isValid = lastRead && tocData.some(c => c.id === lastRead);
+          if (isValid) {
+            resumeBtn.href = `reader.html?id=${lastRead}`;
+          } else {
+            resumeBtn.href = `reader.html?id=${tocData[0].id}`;
+            if (lastRead) localStorage.removeItem('last_read_chapter');
+          }
+        } else {
+          resumeBtn.href = `toc.html`;
+        }
+      } catch (e) {
+        resumeBtn.href = `toc.html`;
+      }
+    });
+  </script>
+</body>
+</html>
